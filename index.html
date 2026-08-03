@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Tour de France - Presentation de classe</title>
+  <style>
+    :root {
+      --yellow: #fff200;
+      --black: #050505;
+      --ink: #171717;
+      --paper: #f6f2df;
+      --soft: #fff9bd;
+      --green: #173b27;
+      --red: #d9412e;
+      --blue: #2367b1;
+      --line: rgba(5, 5, 5, .14);
+      --shadow: 0 22px 60px rgba(0, 0, 0, .18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 4%, rgba(255, 242, 0, .35), transparent 28rem),
+        linear-gradient(180deg, #fffef4 0%, var(--paper) 48%, #eee7cf 100%);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.55;
+    }
+
+    body.zh [data-fr],
+    body.fr [data-zh] { display: none !important; }
+
+    .lang-switch {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(5, 5, 5, .78);
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+
+    .lang-switch button {
+      min-width: 54px;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: white;
+      background: transparent;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0;
+    }
+
+    .lang-switch button.active {
+      color: var(--black);
+      background: var(--yellow);
+    }
+
+    header {
+      min-height: 88vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.15), rgba(0,0,0,.45));
+      pointer-events: none;
+    }
+
+    .hero-image {
+      min-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #070707;
+    }
+
+    .hero-image.left {
+      border-right: 1px solid rgba(255, 242, 0, .65);
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      min-height: 88vh;
+      object-fit: cover;
+      filter: saturate(1.08) contrast(1.03);
+    }
+
+    .hero-image.right img {
+      object-position: center center;
+    }
+
+    .hero-copy {
+      position: absolute;
+      left: clamp(22px, 6vw, 88px);
+      right: clamp(22px, 6vw, 88px);
+      bottom: clamp(38px, 8vw, 96px);
+      z-index: 2;
+      max-width: 1060px;
+      color: white;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 10px 14px;
+      color: var(--black);
+      background: var(--yellow);
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: .96;
+      font-family: Impact, Haettenschweiler, "Arial Black", Arial, sans-serif;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      width: min(980px, 100%);
+      font-size: clamp(54px, 10vw, 138px);
+      text-shadow: 6px 6px 0 var(--black);
+    }
+
+    .hero-copy p {
+      max-width: 650px;
+      margin: 18px 0 0;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 700;
+    }
+
+    main { padding: 0 0 56px; }
+
+    .quick-facts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--black);
+      border-top: 1px solid var(--black);
+      border-bottom: 1px solid var(--black);
+    }
+
+    .fact {
+      min-height: 128px;
+      padding: 24px;
+      background: var(--yellow);
+    }
+
+    .fact strong {
+      display: block;
+      font-family: Impact, Haettenschweiler, "Arial Black", Arial, sans-serif;
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1;
+    }
+
+    .fact span {
+      display: block;
+      margin-top: 8px;
+      font-weight: 800;
+    }
+
+    .section {
+      width: min(1180px, calc(100% - 36px));
+      margin: 72px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
+      gap: clamp(24px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .section.reverse {
+      grid-template-columns: minmax(320px, .9fr) minmax(0, 1fr);
+    }
+
+    .section.reverse .media { order: 1; }
+    .section.reverse .copy { order: 2; }
+
+    .copy {
+      padding: clamp(6px, 2vw, 20px);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--black);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 34px;
+      height: 12px;
+      background: var(--yellow);
+      border: 3px solid var(--black);
+      transform: skew(-16deg);
+    }
+
+    h2 {
+      font-size: clamp(36px, 6vw, 76px);
+      color: var(--black);
+    }
+
+    .copy p {
+      margin: 18px 0 0;
+      font-size: 18px;
+    }
+
+    .copy ul {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .copy li {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, .65);
+      border-left: 8px solid var(--yellow);
+      box-shadow: inset 0 0 0 1px var(--line);
+      font-weight: 700;
+    }
+
+    .media {
+      position: relative;
+      min-height: 360px;
+      border: 10px solid var(--black);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: var(--black);
+      transform: rotate(var(--tilt, -1.2deg));
+    }
+
+    .section.reverse .media { --tilt: 1.2deg; }
+
+    .media img,
+    .media iframe,
+    .media video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      object-fit: cover;
+      border: 0;
+    }
+
+    .media.portrait-video {
+      width: min(390px, 100%);
+      min-height: 620px;
+      justify-self: center;
+    }
+
+    .media.portrait-video video {
+      min-height: 620px;
+      aspect-ratio: 9 / 16;
+    }
+
+    .caption {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      max-width: 90%;
+      padding: 10px 14px;
+      color: white;
+      background: var(--black);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .route-board {
+      width: min(1180px, calc(100% - 36px));
+      margin: 86px auto;
+      padding: clamp(24px, 5vw, 48px);
+      background: var(--black);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .route-board h2 { color: white; }
+    .route-board .tag { margin-top: 0; }
+
+    .stages {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stage {
+      min-height: 112px;
+      padding: 16px;
+      background: #151515;
+      border: 1px solid rgba(255, 255, 255, .14);
+      overflow: hidden;
+    }
+
+    .stage.terrain {
+      padding: 0;
+    }
+
+    .stage.terrain img {
+      display: block;
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      border-bottom: 1px solid rgba(255, 255, 255, .14);
+    }
+
+    .stage-body {
+      padding: 16px;
+    }
+
+    .stage b {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 6px 9px;
+      color: var(--black);
+      background: var(--yellow);
+      font-weight: 900;
+    }
+
+    .stage span { display: block; font-weight: 900; }
+    .stage small { color: rgba(255,255,255,.74); font-weight: 700; }
+
+    .cards {
+      width: min(1180px, calc(100% - 36px));
+      margin: 72px auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      min-height: 250px;
+      padding: 24px;
+      background: rgba(255, 255, 255, .74);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.09);
+    }
+
+    .card h3 {
+      font-size: 30px;
+      margin-bottom: 14px;
+    }
+
+    .card.accent {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .card.accent h3 { color: var(--yellow); }
+
+    .speaker {
+      width: min(1000px, calc(100% - 36px));
+      margin: 84px auto 32px;
+      padding: clamp(24px, 5vw, 46px);
+      background: var(--yellow);
+      border: 10px solid var(--black);
+      box-shadow: var(--shadow);
+    }
+
+    .speaker h2 { font-size: clamp(34px, 5vw, 66px); }
+    .speaker ol {
+      margin: 24px 0 0;
+      padding-left: 24px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .story-section {
+      width: min(1180px, calc(100% - 36px));
+      margin: 78px auto;
+    }
+
+    .story-section h2 {
+      max-width: 900px;
+    }
+
+    .story-lead {
+      max-width: 980px;
+      margin: 22px 0 30px;
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .story-section ul {
+      max-width: 980px;
+      margin: 24px 0 30px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .story-section li {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, .65);
+      border-left: 8px solid var(--yellow);
+      box-shadow: inset 0 0 0 1px var(--line);
+      font-weight: 800;
+    }
+
+    .story-images {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .story-photo {
+      position: relative;
+      min-height: 300px;
+      overflow: hidden;
+      border: 8px solid var(--black);
+      background: var(--black);
+      box-shadow: 0 16px 34px rgba(0,0,0,.14);
+    }
+
+    .story-photo img {
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-photo span {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      padding: 10px 12px;
+      color: var(--black);
+      background: var(--yellow);
+      font-weight: 900;
+    }
+
+    .route-map {
+      position: relative;
+      margin-top: 34px;
+      min-height: 640px;
+      overflow: hidden;
+      color: var(--black);
+      background:
+        linear-gradient(110deg, rgba(255,255,255,.92), rgba(255,255,255,.58) 34%, transparent 34%),
+        radial-gradient(circle at 72% 42%, rgba(255,242,0,.9), rgba(255,242,0,.72) 34%, rgba(255,242,0,.44) 60%, transparent 61%),
+        linear-gradient(135deg, #fff36d, #ffd900);
+      border: 10px solid white;
+      box-shadow: inset 0 0 0 4px rgba(0,0,0,.12), 0 22px 46px rgba(0,0,0,.22);
+    }
+
+    .route-map::before {
+      content: "";
+      position: absolute;
+      inset: 42px 24px 36px 22px;
+      background: rgba(255, 242, 0, .88);
+      clip-path: polygon(8% 48%, 18% 31%, 31% 38%, 42% 25%, 57% 32%, 68% 18%, 83% 31%, 96% 46%, 87% 64%, 72% 68%, 62% 83%, 48% 75%, 36% 86%, 25% 72%, 11% 76%, 3% 62%);
+      opacity: .85;
+    }
+
+    .route-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .route-line {
+      fill: none;
+      stroke: #101010;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .route-dash {
+      fill: none;
+      stroke: #101010;
+      stroke-width: 3;
+      stroke-dasharray: 7 8;
+      opacity: .65;
+    }
+
+    .route-arrow {
+      fill: #101010;
+    }
+
+    .map-stop {
+      position: absolute;
+      z-index: 2;
+      width: 190px;
+      transform: translate(-50%, -50%);
+    }
+
+    .map-stop strong {
+      display: block;
+      font-family: Impact, Haettenschweiler, "Arial Black", Arial, sans-serif;
+      font-size: clamp(25px, 3vw, 42px);
+      line-height: .9;
+      text-transform: uppercase;
+    }
+
+    .map-stop small {
+      display: block;
+      margin-top: 5px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .flag {
+      width: 48px;
+      height: 32px;
+      margin-bottom: 6px;
+      border: 4px solid #111;
+      transform: skew(-13deg);
+      box-shadow: 4px 4px 0 rgba(0,0,0,.18);
+    }
+
+    .flag.blue { background: #1e91d6; }
+    .flag.red { background: #ee243b; }
+    .flag.yellow { background: var(--yellow); }
+
+    .stop-1 { left: 14%; top: 51%; }
+    .stop-2 { left: 25%; top: 29%; }
+    .stop-3 { left: 38%; top: 48%; }
+    .stop-4 { left: 47%; top: 29%; }
+    .stop-5 { left: 58%; top: 56%; }
+    .stop-6 { left: 67%; top: 33%; }
+    .stop-7 { left: 78%; top: 52%; }
+    .stop-8 { left: 88%; top: 28%; }
+    .stop-9 { left: 84%; top: 75%; }
+
+    .men-map {
+      margin-top: 28px;
+      background:
+        linear-gradient(108deg, rgba(255,255,255,.9), rgba(255,255,255,.52) 30%, transparent 30%),
+        radial-gradient(circle at 50% 44%, rgba(255,242,0,.92), rgba(255,242,0,.72) 37%, rgba(255,242,0,.42) 62%, transparent 63%),
+        linear-gradient(135deg, #fff36d, #ffd900);
+    }
+
+    .men-map::before {
+      clip-path: polygon(7% 56%, 16% 42%, 24% 50%, 32% 35%, 44% 39%, 51% 24%, 64% 29%, 72% 43%, 86% 38%, 95% 51%, 86% 70%, 74% 65%, 63% 78%, 49% 70%, 39% 84%, 26% 72%, 12% 78%);
+    }
+
+    .men-stop-1 { left: 12%; top: 66%; }
+    .men-stop-2 { left: 20%; top: 43%; }
+    .men-stop-3 { left: 30%; top: 66%; }
+    .men-stop-4 { left: 39%; top: 42%; }
+    .men-stop-5 { left: 50%; top: 62%; }
+    .men-stop-6 { left: 61%; top: 35%; }
+    .men-stop-7 { left: 72%; top: 53%; }
+    .men-stop-8 { left: 82%; top: 72%; }
+    .men-stop-9 { left: 92%; top: 29%; }
+
+    .route-subtitle {
+      margin: 42px 0 0;
+      color: white;
+      font-size: clamp(32px, 5vw, 64px);
+    }
+
+    .route-summary {
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100% - 48px);
+    }
+
+    .route-summary span {
+      padding: 7px 10px;
+      background: white;
+      border: 2px solid #111;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .importance {
+      width: min(1180px, calc(100% - 36px));
+      margin: 86px auto 40px;
+    }
+
+    .importance-grid {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      min-height: 390px;
+      overflow: hidden;
+      border: 10px solid var(--black);
+      background: var(--black);
+      box-shadow: var(--shadow);
+    }
+
+    .importance ul {
+      max-width: 980px;
+      margin: 24px 0 30px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .importance li {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, .65);
+      border-left: 8px solid var(--yellow);
+      box-shadow: inset 0 0 0 1px var(--line);
+      font-weight: 800;
+    }
+
+    .importance-item {
+      position: relative;
+      min-height: 390px;
+      overflow: hidden;
+      margin-left: -28px;
+      clip-path: polygon(28px 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+      border-left: 10px solid var(--black);
+    }
+
+    .importance-item:first-child {
+      margin-left: 0;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+      border-left: 0;
+    }
+
+    .importance-item img {
+      width: 100%;
+      height: 100%;
+      min-height: 390px;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.08) contrast(1.04);
+    }
+
+    .importance-item::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 28%, rgba(0,0,0,.7));
+    }
+
+    .importance-item span {
+      position: absolute;
+      z-index: 2;
+      left: 22px;
+      right: 34px;
+      bottom: 22px;
+      padding: 9px 10px;
+      color: var(--black);
+      background: var(--yellow);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    footer {
+      width: min(1180px, calc(100% - 36px));
+      margin: 42px auto;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      color: rgba(0,0,0,.68);
+      font-size: 13px;
+    }
+
+    a { color: inherit; }
+
+    @media (max-width: 860px) {
+      header {
+        min-height: 92vh;
+        grid-template-columns: 1fr;
+      }
+
+      .hero-image {
+        min-height: 46vh;
+      }
+
+      .hero-image img {
+        min-height: 46vh;
+      }
+
+      .hero-image.left {
+        clip-path: none;
+        margin: 0;
+      }
+
+      .hero-image.right { display: none; }
+
+      .hero-copy {
+        bottom: 28px;
+      }
+
+      h1 { font-size: clamp(50px, 18vw, 88px); }
+
+      .quick-facts,
+      .cards,
+      .story-images,
+      .stages {
+        grid-template-columns: 1fr;
+      }
+
+      .section,
+      .section.reverse {
+        grid-template-columns: 1fr;
+        margin: 54px auto;
+      }
+
+      .section.reverse .media,
+      .section.reverse .copy { order: initial; }
+
+      .media,
+      .media img,
+      .media iframe,
+      .media video {
+        min-height: 290px;
+      }
+
+      .media.portrait-video,
+      .media.portrait-video video {
+        min-height: 540px;
+      }
+
+      .stage.terrain img {
+        height: 220px;
+      }
+
+      .route-map {
+        min-height: 860px;
+      }
+
+      .map-stop {
+        width: 140px;
+      }
+
+      .map-stop strong {
+        font-size: 26px;
+      }
+
+      .map-stop small {
+        font-size: 13px;
+      }
+
+      .flag {
+        width: 38px;
+        height: 26px;
+      }
+
+      .importance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .importance-item,
+      .importance-item:first-child {
+        margin-left: 0;
+        clip-path: none;
+        min-height: 260px;
+      }
+
+      .importance-item img {
+        min-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body class="fr">
+  <div class="lang-switch" aria-label="Language">
+    <button type="button" class="active" data-set-lang="fr">FR</button>
+    <button type="button" data-set-lang="zh">中文</button>
+  </div>
+
+  <header>
+    <div class="hero-image left" aria-hidden="true">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Peloton%20of%20Tour%20de%20France%202023%20in%20Tourmalet.jpg" alt="">
+    </div>
+    <div class="hero-image right" aria-hidden="true">
+      <img src="assets/hero-right-arc.png" alt="">
+    </div>
+    <div class="hero-copy">
+      <h1 data-fr>Le Tour de France</h1>
+      <h1 data-zh>环法自行车赛</h1>
+      <p data-fr>Une course, une fete populaire, et un voyage a travers la France.</p>
+      <p data-zh>一场比赛，一次全民节日，也是一趟穿越法国的旅行。</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="quick-facts" aria-label="Faits rapides">
+      <div class="fact">
+        <strong>1903</strong>
+        <span data-fr>premiere edition</span>
+        <span data-zh>第一届比赛</span>
+      </div>
+      <div class="fact">
+        <strong data-fr>Etapes</strong>
+        <strong data-zh>赛段</strong>
+        <span data-fr>Les Etapes</span>
+        <span data-zh>Les Etapes</span>
+      </div>
+      <div class="fact">
+        <strong data-fr>Caravane</strong>
+        <strong data-zh>礼品车队</strong>
+        <span data-fr>La caravane</span>
+        <span data-zh>La caravane</span>
+      </div>
+      <div class="fact">
+        <strong data-fr>Ambiance</strong>
+        <strong data-zh>气氛</strong>
+        <span data-fr>L'ambiance</span>
+        <span data-zh>L'ambiance</span>
+      </div>
+    </section>
+
+    <section class="section reverse">
+      <div class="media">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lucien%20Laval%20Omer%20Taverne%20Tour%20de%20France%201930%20Col%20Aubisque.jpg" alt="Coureurs du Tour de France en 1930">
+        <div class="caption">Tour de France, 1930 - Col d'Aubisque</div>
+      </div>
+      <div class="copy">
+        <span class="kicker" data-fr>Origine</span>
+        <span class="kicker" data-zh>起源</span>
+        <h2 data-fr>C'est quoi, le Tour ?</h2>
+        <h2 data-zh>环法是什么？</h2>
+        <ul>
+          <li data-fr>Une course creee en 1903.</li>
+          <li data-zh>一项创立于 1903 年的自行车赛。</li>
+          <li data-fr>Environ trois semaines.</li>
+          <li data-zh>比赛大约持续三周。</li>
+          <li data-fr>Plus de 3 000 kilometres.</li>
+          <li data-zh>总距离超过 3000 公里。</li>
+          <li data-fr>Une vingtaine d'etapes.</li>
+          <li data-zh>大约二十多个赛段。</li>
+          <li data-fr>Chaque annee en juillet.</li>
+          <li data-zh>每年通常在 7 月举行。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="route-board">
+      <span class="tag" data-fr>Les villes et les etapes</span>
+      <span class="tag" data-zh>城市与赛段</span>
+      <h2 data-fr>La route change chaque annee</h2>
+      <h2 data-zh>站点每年都会变化</h2>
+      <p data-fr>Chaque Tour a son propre parcours. Les organisateurs choisissent des villes de depart et d'arrivee, puis ils melangent des etapes plates, vallonnees, de montagne et parfois un contre-la-montre. Cela permet de montrer plusieurs regions et de creer du suspense.</p>
+      <p data-zh>每一届环法都有自己的路线。主办方会选择出发城市和到达城市，再搭配平路、丘陵、山地和计时赛等赛段。这样既能展示不同地区，也能制造比赛悬念。</p>
+      <div class="stages">
+        <div class="stage terrain">
+          <img src="assets/grand-depart-crowd.png" alt="Grand Depart avec foule et drapeaux jaunes">
+          <div class="stage-body">
+            <b data-fr>Grand Depart</b><b data-zh>大出发</b>
+            <span data-fr>Une ville lance la fete.</span><span data-zh>一个城市开启整届赛事。</span>
+            <small data-fr>Parfois hors de France.</small><small data-zh>有时会在法国以外开始。</small>
+          </div>
+        </div>
+        <div class="stage terrain">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Paris2024%20-%20Women%27s%20Road%20Race%20-%2007%20-%20Peloton.jpg" alt="Etape plate avec peloton">
+          <div class="stage-body">
+            <b data-fr>Etapes plates</b><b data-zh>平路赛段</b>
+            <span data-fr>Final rapide, sprint massif.</span><span data-zh>高速收尾，大集团冲刺。</span>
+            <small data-fr>Ideal pour le maillot vert.</small><small data-zh>适合绿衫竞争。</small>
+          </div>
+        </div>
+        <div class="stage terrain">
+          <img src="assets/etapes-vallonnees.png" alt="Etape vallonnee avec virages en montagne">
+          <div class="stage-body">
+            <b data-fr>Etapes vallonnees</b><b data-zh>丘陵赛段</b>
+            <span data-fr>Petites cotes, attaques.</span><span data-zh>小坡多，容易突围。</span>
+            <small data-fr>Bon pour les coureurs audacieux.</small><small data-zh>适合敢进攻的车手。</small>
+          </div>
+        </div>
+        <div class="stage terrain">
+          <img src="assets/montagne-stage.png" alt="Etape de montagne avec neige et lacets">
+          <div class="stage-body">
+            <b data-fr>Montagne</b><b data-zh>山地赛段</b>
+            <span data-fr>Alpes, Pyrenees, Ventoux...</span><span data-zh>阿尔卑斯、比利牛斯、旺图山等。</span>
+            <small data-fr>La course peut changer ici.</small><small data-zh>总成绩常在这里改变。</small>
+          </div>
+        </div>
+        <div class="stage terrain">
+          <img src="assets/contre-la-montre.png" alt="Coureur en contre-la-montre">
+          <div class="stage-body">
+            <b data-fr>Contre-la-montre</b><b data-zh>计时赛</b>
+            <span data-fr>Seul contre le chronometre.</span><span data-zh>一个人对抗秒表。</span>
+            <small data-fr>Pas de peloton pour se proteger.</small><small data-zh>不能躲在集团里省力。</small>
+          </div>
+        </div>
+        <div class="stage terrain">
+          <img src="assets/hero-right-arc.png" alt="Finale a Paris">
+          <div class="stage-body">
+            <b data-fr>Finale</b><b data-zh>收官赛段</b>
+            <span data-fr>Tradition, photos et podium.</span><span data-zh>传统、合影和领奖台。</span>
+            <small data-fr>Paris est un symbole fort.</small><small data-zh>巴黎是重要象征。</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reverse">
+      <div class="media portrait-video">
+        <video src="video/caravane.mp4" playsinline controls aria-label="Video de la caravane publicitaire"></video>
+      </div>
+      <div class="copy">
+        <span class="kicker" data-fr>Avant les coureurs</span>
+        <span class="kicker" data-zh>车手到来之前</span>
+        <h2 data-fr>La caravane publicitaire</h2>
+        <h2 data-zh>礼品车队</h2>
+        <p data-fr>Depuis 1930, la caravane passe avant les coureurs. Des voitures decorees jouent de la musique et distribuent des petits cadeaux. Pour beaucoup de familles, c'est presque aussi important que la course.</p>
+        <p data-zh>从 1930 年开始，礼品车队会在车手前面经过。装饰夸张的车辆播放音乐、分发小礼物。对很多家庭来说，这几乎和比赛本身一样有趣。</p>
+        <ul>
+          <li data-fr>Une tradition depuis 1930.</li>
+          <li data-zh>从 1930 年开始的传统。</li>
+          <li data-fr>Des vehicules decores.</li>
+          <li data-zh>装饰夸张的车辆。</li>
+          <li data-fr>Avant l'arrivee des cyclistes.</li>
+          <li data-zh>在车手到达之前经过。</li>
+          <li data-fr>Des marques partenaires.</li>
+          <li data-zh>由合作品牌参与。</li>
+          <li data-fr>Des petits cadeaux.</li>
+          <li data-zh>会分发一些小礼物。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="story-section">
+      <span class="kicker" data-fr>Galerie de la caravane</span>
+      <span class="kicker" data-zh>礼品车队图片</span>
+      <div class="story-images">
+        <div class="story-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Tour%20de%20France.%20Caravane%20St.%20Michel%202.%20Free%20image%20Spielvogel.%20Zero%20copyright.jpg" alt="Vehicule St Michel de la caravane">
+          <span data-fr>Biscuits</span>
+          <span data-zh>饼干品牌车</span>
+        </div>
+        <div class="story-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Caravane%20publicitaire%20Tour%20de%20France%20Tourtel%20Twist.jpg" alt="Vehicule Tourtel Twist de la caravane">
+          <span data-fr>Boisson</span>
+          <span data-zh>饮料品牌车</span>
+        </div>
+        <div class="story-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Tour%20de%20France.%20Caravane%20BIC.%20Free%20image%20Spielvogel.%20Zero%20copyright.jpg" alt="Vehicule BIC de la caravane">
+          <span data-fr>Objets</span>
+          <span data-zh>文具品牌车</span>
+        </div>
+        <div class="story-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Tour%20de%20France.%20Caravane%20Carrefour%205.%20Free%20image%20Spielvogel.%20Zero%20copyright.jpg" alt="Vehicule Carrefour de la caravane">
+          <span data-fr>Supermarche</span>
+          <span data-zh>超市品牌车</span>
+        </div>
+        <div class="story-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Tour%20de%20France.%20Caravane%20PMU%201.%20Free%20image%20Spielvogel.%20Zero%20copyright.jpg" alt="Vehicule PMU de la caravane">
+          <span data-fr>Spectacle</span>
+          <span data-zh>表演车辆</span>
+        </div>
+        <div class="story-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Tour%20de%20France.%20Caravane%20Vittel%203.%20Free%20image%20Spielvogel.%20Zero%20copyright.jpg" alt="Vehicule Vittel de la caravane">
+          <span data-fr>Eau</span>
+          <span data-zh>矿泉水品牌车</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="copy">
+        <span class="kicker" data-fr>L'ambiance sur place</span>
+        <span class="kicker" data-zh>现场气氛</span>
+        <h2 data-fr>Une grande fete populaire</h2>
+        <h2 data-zh>一场全民节日</h2>
+        <ul>
+          <li data-fr>Des routes decorees.</li>
+          <li data-zh>道路会被装饰起来。</li>
+          <li data-fr>De la musique et des animations.</li>
+          <li data-zh>有音乐和现场活动。</li>
+          <li data-fr>Une grande fete populaire.</li>
+          <li data-zh>像一场大型全民节日。</li>
+          <li data-fr>Plusieurs heures d'attente.</li>
+          <li data-zh>观众常常要等好几个小时。</li>
+          <li data-fr>Quelques secondes pour voir les cyclistes.</li>
+          <li data-zh>真正看到车手可能只有几秒钟。</li>
+        </ul>
+      </div>
+      <div class="media portrait-video">
+        <video src="video/joue.mp4" playsinline controls aria-label="Video de l'ambiance sur place"></video>
+      </div>
+    </section>
+
+    <section class="story-section">
+      <div class="story-images">
+        <div class="story-photo">
+          <img src="assets/ambience1.jpg" alt="Ambiance sur la route du Tour">
+        </div>
+        <div class="story-photo">
+          <img src="assets/ambience2.jpg" alt="Spectateurs du Tour de France">
+        </div>
+        <div class="story-photo">
+          <img src="assets/ambience3.jpg" alt="Animations pendant le Tour">
+        </div>
+        <div class="story-photo">
+          <img src="assets/ambience4.jpg" alt="Fete populaire au bord de la route">
+        </div>
+        <div class="story-photo">
+          <img src="assets/ambience5.jpg" alt="Attente des spectateurs">
+        </div>
+        <div class="story-photo">
+          <img src="assets/ambience6.jpg" alt="Cyclistes qui passent devant le public">
+        </div>
+      </div>
+    </section>
+
+    <section class="route-board">
+      <span class="tag" data-fr>Actualite - 3 aout 2026</span>
+      <span class="tag" data-zh>当前赛事 - 2026 年 8 月 3 日</span>
+      <h2 data-fr>La route du Tour de France Femmes 2026</h2>
+      <h2 data-zh>2026 女子环法路线图</h2>
+      <p data-fr>Le Tour de France Femmes 2026 se court du 1er au 9 aout. Il part de Lausanne, en Suisse, et arrive a Nice. Voici les 9 etapes officielles.</p>
+      <p data-zh>2026 女子环法从 8 月 1 日到 9 日举行，从瑞士洛桑出发，在法国尼斯结束。下面是官方 9 个赛段路线。</p>
+      <div class="route-map" aria-label="Carte du parcours du Tour de France Femmes 2026">
+        <svg class="route-svg" viewBox="0 0 1180 640" preserveAspectRatio="none" aria-hidden="true">
+          <path class="route-dash" d="M145 330 C220 190 260 205 325 175 C410 135 455 245 405 305 C355 370 468 410 535 330 C592 262 675 214 735 246 C818 289 752 415 842 406 C920 396 991 294 1050 222" />
+          <path class="route-line" d="M150 345 C225 255 277 275 300 185 C374 190 438 226 405 314 C372 392 489 414 545 326 C618 214 744 244 728 345 C712 456 840 435 875 358 C916 268 1015 277 1050 210 C996 349 1004 482 936 510 C865 540 868 448 940 420" />
+          <polygon class="route-arrow" points="1049,211 1028,218 1042,233" />
+          <polygon class="route-arrow" points="938,420 915,416 927,438" />
+        </svg>
+
+        <div class="map-stop stop-1">
+          <div class="flag yellow"></div>
+          <strong>Lausanne</strong>
+          <small data-fr>sam. 1 aout</small>
+          <small data-zh>8月1日 周六</small>
+        </div>
+        <div class="map-stop stop-2">
+          <div class="flag blue"></div>
+          <strong>Aigle</strong>
+          <small data-fr>dim. 2 aout</small>
+          <small data-zh>8月2日 周日</small>
+        </div>
+        <div class="map-stop stop-3">
+          <div class="flag red"></div>
+          <strong>Geneve</strong>
+          <small data-fr>lun. 3 aout</small>
+          <small data-zh>8月3日 周一</small>
+        </div>
+        <div class="map-stop stop-4">
+          <div class="flag red"></div>
+          <strong>Poligny</strong>
+          <small data-fr>etape 3</small>
+          <small data-zh>第3赛段</small>
+        </div>
+        <div class="map-stop stop-5">
+          <div class="flag blue"></div>
+          <strong>Dijon</strong>
+          <small data-fr>mar. 4 aout - CLM</small>
+          <small data-zh>8月4日 - 计时赛</small>
+        </div>
+        <div class="map-stop stop-6">
+          <div class="flag red"></div>
+          <strong>Macon</strong>
+          <small data-fr>mer. 5 aout</small>
+          <small data-zh>8月5日 周三</small>
+        </div>
+        <div class="map-stop stop-7">
+          <div class="flag blue"></div>
+          <strong>Tournon</strong>
+          <small data-fr>jeu. 6 aout</small>
+          <small data-zh>8月6日 周四</small>
+        </div>
+        <div class="map-stop stop-8">
+          <div class="flag red"></div>
+          <strong>Ventoux</strong>
+          <small data-fr>ven. 7 aout</small>
+          <small data-zh>8月7日 周五</small>
+        </div>
+        <div class="map-stop stop-9">
+          <div class="flag blue"></div>
+          <strong>Nice</strong>
+          <small data-fr>8-9 aout</small>
+          <small data-zh>8月8-9日</small>
+        </div>
+
+        <div class="route-summary">
+          <span data-fr>9 etapes</span>
+          <span data-zh>9 个赛段</span>
+          <span data-fr>1 175 km environ</span>
+          <span data-zh>约 1175 公里</span>
+          <span data-fr>Lausanne -> Nice</span>
+          <span data-zh>洛桑 -> 尼斯</span>
+          <span data-fr>Mont Ventoux comme moment fort</span>
+          <span data-zh>旺图山是重点赛段</span>
+        </div>
+      </div>
+
+      <h2 class="route-subtitle" data-fr>La route du Tour de France 2026</h2>
+      <h2 class="route-subtitle" data-zh>2026 男子环法路线图</h2>
+      <p data-fr>Le Tour de France 2026 se court du 4 au 26 juillet. Il part de Barcelona et se termine a Paris, sur les Champs-Elysees.</p>
+      <p data-zh>2026 男子环法从 7 月 4 日到 26 日举行，从 Barcelona 出发，最后在 Paris Champs-Élysées 收官。</p>
+      <div class="route-map men-map" aria-label="Carte du parcours du Tour de France 2026">
+        <svg class="route-svg" viewBox="0 0 1180 640" preserveAspectRatio="none" aria-hidden="true">
+          <path class="route-dash" d="M130 432 C220 290 272 345 346 250 C430 146 498 328 590 230 C684 132 770 286 865 250 C968 210 1003 174 1080 152" />
+          <path class="route-line" d="M138 442 C214 392 230 294 320 315 C390 342 392 214 484 250 C578 287 530 398 650 340 C760 286 714 432 818 448 C918 463 888 292 1010 250 C1088 224 1052 156 1090 145" />
+          <polygon class="route-arrow" points="1090,145 1068,150 1082,167" />
+        </svg>
+
+        <div class="map-stop men-stop-1">
+          <div class="flag yellow"></div>
+          <strong>Barcelona</strong>
+          <small data-fr>sam. 4 juillet</small>
+          <small data-zh>7月4日 周六</small>
+        </div>
+        <div class="map-stop men-stop-2">
+          <div class="flag blue"></div>
+          <strong>Les Angles</strong>
+          <small data-fr>Pyrenees</small>
+          <small data-zh>比利牛斯</small>
+        </div>
+        <div class="map-stop men-stop-3">
+          <div class="flag red"></div>
+          <strong>Pau</strong>
+          <small data-fr>jour de repos</small>
+          <small data-zh>休息日</small>
+        </div>
+        <div class="map-stop men-stop-4">
+          <div class="flag blue"></div>
+          <strong>Bordeaux</strong>
+          <small data-fr>sprint</small>
+          <small data-zh>冲刺</small>
+        </div>
+        <div class="map-stop men-stop-5">
+          <div class="flag red"></div>
+          <strong>Le Lioran</strong>
+          <small data-fr>Massif central</small>
+          <small data-zh>中央高原</small>
+        </div>
+        <div class="map-stop men-stop-6">
+          <div class="flag blue"></div>
+          <strong>Nevers</strong>
+          <small data-fr>transition</small>
+          <small data-zh>过渡赛段</small>
+        </div>
+        <div class="map-stop men-stop-7">
+          <div class="flag red"></div>
+          <strong>Belfort</strong>
+          <small data-fr>vers les Alpes</small>
+          <small data-zh>进入阿尔卑斯</small>
+        </div>
+        <div class="map-stop men-stop-8">
+          <div class="flag blue"></div>
+          <strong>Alpe d'Huez</strong>
+          <small data-fr>montagne</small>
+          <small data-zh>山地</small>
+        </div>
+        <div class="map-stop men-stop-9">
+          <div class="flag yellow"></div>
+          <strong>Paris</strong>
+          <small data-fr>dim. 26 juillet</small>
+          <small data-zh>7月26日 周日</small>
+        </div>
+
+        <div class="route-summary">
+          <span data-fr>21 etapes</span>
+          <span data-zh>21 个赛段</span>
+          <span data-fr>3 333 km environ</span>
+          <span data-zh>约 3333 公里</span>
+          <span data-fr>Barcelona -> Paris</span>
+          <span data-zh>巴塞罗那 -> 巴黎</span>
+          <span data-fr>Pyrenees + Alpes</span>
+          <span data-zh>比利牛斯 + 阿尔卑斯</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="importance">
+      <span class="kicker" data-fr>Pourquoi c'est important ?</span>
+      <span class="kicker" data-zh>为什么重要？</span>
+      <h2 data-fr>Pourquoi le Tour est-il important pour la France ?</h2>
+      <h2 data-zh>为什么环法对法国很重要？</h2>
+      <ul>
+        <li data-fr>Le sport.</li>
+        <li data-zh>体育精神。</li>
+        <li data-fr>Le patrimoine.</li>
+        <li data-zh>文化遗产。</li>
+        <li data-fr>Le tourisme.</li>
+        <li data-zh>旅游推广。</li>
+        <li data-fr>Une fete populaire.</li>
+        <li data-zh>全民节日。</li>
+        <li data-fr>Une experience collective.</li>
+        <li data-zh>共同参与的体验。</li>
+      </ul>
+      <div class="importance-grid">
+        <div class="importance-item">
+          <img src="assets/contre-la-montre.png" alt="Le sport">
+          <span data-fr>Le sport</span>
+          <span data-zh>体育</span>
+        </div>
+        <div class="importance-item">
+          <img src="assets/hero-right-arc.png" alt="Le patrimoine">
+          <span data-fr>Le patrimoine</span>
+          <span data-zh>文化遗产</span>
+        </div>
+        <div class="importance-item">
+          <img src="assets/tourisme.png" alt="Le tourisme">
+          <span data-fr>Le tourisme</span>
+          <span data-zh>旅游</span>
+        </div>
+        <div class="importance-item">
+          <img src="assets/fete-populaire.png" alt="Une fete populaire">
+          <span data-fr>Une fete populaire</span>
+          <span data-zh>全民节日</span>
+        </div>
+        <div class="importance-item">
+          <img src="assets/ambience4.jpg" alt="Une experience collective">
+          <span data-fr>Une experience collective</span>
+          <span data-zh>集体体验</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-fr>Sources principales: sites officiels letour.fr et letourfemmes.fr; The Guardian, article du 3 aout 2026 pour l'actualite de l'etape 3; images via Wikimedia Commons. Document cree pour une presentation de classe.</p>
+    <p data-zh>主要资料来源：官方 letour.fr 与 letourfemmes.fr；The Guardian 2026 年 8 月 3 日第三赛段报道；图片来自 Wikimedia Commons。本页面用于课堂展示。</p>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-set-lang]");
+    const setLanguage = (lang) => {
+      document.body.classList.toggle("fr", lang === "fr");
+      document.body.classList.toggle("zh", lang === "zh");
+      document.documentElement.lang = lang === "fr" ? "fr" : "zh-CN";
+      buttons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.setLang === lang);
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => setLanguage(button.dataset.setLang));
+    });
+  </script>
+</body>
+</html>
